@@ -25,7 +25,7 @@ static_resources:
                         function envoy_on_request(handle)
                           local headers = handle:headers()
                           local path = headers:get(":path") or ""
-                          local pr, rest = string.match(path, "^/pr%-(%d+)(.*)$")
+                          local pr = string.match(path, "^/pr%-(%d+)")
                           if pr == nil then
                             handle:respond({[":status"] = "404"}, "missing pr prefix")
                             return
@@ -37,15 +37,8 @@ static_resources:
                             return
                           end
 
-                          if rest == "" then
-                            rest = "/"
-                          elseif string.sub(rest, 1, 1) == "?" then
-                            rest = "/" .. rest
-                          end
-
                           headers:replace(":authority", host .. ":8443")
                           headers:replace("host", host .. ":8443")
-                          headers:replace(":path", rest)
                         end
                   - name: envoy.filters.http.dynamic_forward_proxy
                     typed_config:
